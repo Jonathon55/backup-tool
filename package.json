@@ -1,0 +1,30 @@
+{
+  "name": "backup-tool",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "index.js",
+  "bin": {
+    "backuptool": "./bin/backuptool.js"
+  },
+  "scripts": {
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "start": "node ./bin/backuptool",
+    "snapshot": "node ./bin/backuptool snapshot --target-directory .",
+    "list":     "node ./bin/backuptool list",
+    "restore":  "node ./bin/backuptool restore",
+    "prune":    "node ./bin/backuptool prune",
+    "check":    "node ./bin/backuptool check"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "better-sqlite3": "^9.5.0",
+    "commander": "^11.0.0"
+  },
+  "devDependencies": {
+    "@jest/globals": "^29.7.0",
+    "jest": "^29.7.0",
+    "tmp-promise": "^3.0.3"
+  }
+}
