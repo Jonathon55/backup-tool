@@ -21,35 +21,34 @@ export function makeListCommand() {
     .option("--store <kind>", "storage backend: file|sqlite", "file")
     .option("--root <path>", "root path to store")
     .option("--json", "output JSON instead of table")
-    .option("--metrics", "include SIZE / DISTINCT columns and DB total")
     .description("List snapshots in the store");
 
   cmd.action(async (opts) => {
     const store = buildStore(opts.store, opts.root);
     const { snapshots, dbTotal } = await listSnapshots(store);
 
-    /* JSON for automation -------------------------------------------------- */
     if (opts.json) {
       console.log(JSON.stringify({ snapshots, dbTotal }, null, 2));
       return;
     }
 
-    /* Minimal human table --------------------------------------------------- */
-    if (!opts.metrics) {
-      console.log("SNAPSHOT  TIMESTAMP");
-      snapshots.forEach((row) =>
-        console.log(`${row.num.toString().padEnd(9)}  ${row.timestamp}`)
-      );
-      return;
-    }
+    /* Pretty table */
+    const width = Math.max(
+      ...snapshots.map((r) => String(r.size).length),
+      ...snapshots.map((r) => String(r.distinctSize).length)
+    );
 
-    /* Extended metrics table ----------------------------------------------- */
-    console.log("SNAPSHOT  TIMESTAMP                 SIZE  DISTINCT");
-    snapshots.forEach((row) => {
+    console.log(
+      "SNAPSHOT  TIMESTAMP                 " +
+        "SIZE".padStart(width) +
+        "  DISTINCT".padStart(width + 2) // +2 for the two spaces we emit below
+    );
+
+    snapshots.forEach(({ num, timestamp, size, distinctSize }) => {
       console.log(
-        `${row.num.toString().padEnd(9)}  ${row.timestamp.padEnd(
-          24
-        )}  ${row.size.toString().padEnd(5)}  ${row.distinctSize}`
+        `${String(num).padEnd(9)}  ${timestamp.padEnd(24)}  ` +
+          `${String(size).padStart(width)}  ` +
+          `${String(distinctSize).padStart(width)}`
       );
     });
     console.log(`total DB size: ${dbTotal} bytes`);

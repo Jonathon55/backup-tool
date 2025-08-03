@@ -22,19 +22,19 @@ describe("commands/list", () => {
     expect(buildStore).toHaveBeenCalled();
     expect(listSnapshots).toHaveBeenCalledWith({ dummy: true });
   });
-  it("prints minimal two‑column table by default", async () => {
+  it("prints total summary line", async () => {
     const logs = [];
     const orig = console.log;
     console.log = (m) => logs.push(m);
 
     const cmd = makeListCommand();
-    await cmd.parseAsync(["node", "cli"]);
+    await cmd.parseAsync(["node", "cli"]); // human mode (no --json)
 
-    console.log = orig;
+    console.log = orig; // restore
 
-    expect(logs[0]).toBe("SNAPSHOT  TIMESTAMP");
-    expect(logs[1]).toMatch(/^1\s+/);
-    expect(logs.some((l) => l.includes("SIZE"))).toBe(false);
+    const last = logs.at(-1); // final log line
+    expect(last.startsWith("total")).toBe(true);
+    expect(last.match(/\d+/)).not.toBeNull(); // contains number of bytes
   });
   it("returns JSON when --json flag set", async () => {
     const logs = [];
@@ -46,18 +46,5 @@ describe("commands/list", () => {
 
     console.log = orig;
     expect(JSON.parse(logs[0]).dbTotal).toBe(15);
-  });
-  it("prints extended metrics table when --metrics flag set", async () => {
-    const logs = [];
-    const orig = console.log;
-    console.log = (m) => logs.push(m);
-
-    const cmd = makeListCommand();
-    await cmd.parseAsync(["node", "cli", "--metrics"]);
-
-    console.log = orig;
-
-    expect(logs[0]).toMatch(/SIZE/);
-    expect(logs.at(-1)).toMatch(/total/);
   });
 });
